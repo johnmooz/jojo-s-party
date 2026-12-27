@@ -1,0 +1,4 @@
+set -e
+mkdir -p web/donnees; cp build/persos.bin build/persos.json build/anims.glb build/objets.glb web/donnees/
+cp build/*.webp web/donnees/ 2>/dev/null || true; cp node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2 web/donnees/lilita.woff2; cp node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2 web/donnees/fredoka.woff2
+for f in "$@"; do npx esbuild src/$f.js --bundle --minify --target=chrome120 --outfile=web/$f.js --log-level=warning; done

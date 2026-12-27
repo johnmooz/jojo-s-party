@@ -1,6 +1,6 @@
 import{T,R,mat}from'./rendu.js';import{PERSOS,Perso}from'./perso.js';import{menu,souris,frappes,etatE}from'./entree.js';import{son}from'./son.js';
 export const cv=document.createElement('canvas');export const C=cv.getContext('2d');export const W=1920,H=1080;let ech=1,ox=0,oy=0;
-export const ENC='#2a1650',COUL=['#ff4a5e','#2f9bff','#3fcf5f','#ffb81f'],NCOUL=['Rouge','Bleu','Vert','Jaune'],CEQ=['#ff5a4a','#2f8fff'];
+export const ENC='#2a1650',COUL=['#ff4a5e','#2f9bff','#3fcf5f','#ffb81f'],NCOUL=['Rouge','Bleu','Vert','Jaune'],CEQ=['#ff5a4a','#2f8fff'];export const equipes=inv=>{CEQ[0]=inv?'#2f8fff':'#ff5a4a';CEQ[1]=inv?'#ff5a4a':'#2f8fff'};
 export function taille(w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2)){cv.width=w*d;cv.height=h*d;ech=Math.min(cv.width/W,cv.height/H);ox=(cv.width-W*ech)/2;oy=(cv.height-H*ech)/2}
 export const versLogique=(x,y)=>[(x*cv.width-ox)/ech,(y*cv.height-oy)/ech];
 export function debut(){C.setTransform(1,0,0,1,0,0);C.clearRect(0,0,cv.width,cv.height);C.setTransform(ech,0,0,ech,ox,oy);C.globalAlpha=1;prochain.length=0}

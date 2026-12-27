@@ -10,6 +10,7 @@ COMMANDES
   Clavier IJKL      I J K L     O                     U
   Manette Xbox      Stick       A                     B
   Échap ou Start : pause, sauvegarde, options        F11 : plein écran
+  Manette Bluetooth : associe-la dans Windows, puis appuie sur un bouton dans le jeu.
   Le clavier peut servir à deux ou trois joueurs en même temps. Jusqu'à 4 manettes.
 
 LE PLATEAU

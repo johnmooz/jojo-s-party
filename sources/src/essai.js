@@ -14,3 +14,6 @@ Object.assign(window.X,{PLATEAUX,nouvelEtat,FAIT,sess(plat,tours=3,n=4,g=7){cons
  fast(n){const S=this.S;for(let i=0;i<n&&!S.fini;i++)S.tick([]);return S.t},img(dt=1/60){const S=this.S;for(let i=0;i<40;i++)S.rendu(1/20);const sc=S.rendu(dt);if(sc)Rn.rendre(sc);U.debut();U.pas(dt);S.hud(dt)}});
 
 import*as SonM from'./son.js';window.X.son=SonM;
+
+import{Cine}from'./cine.js';Object.assign(window.X,{cine(id,n=4){const g=this.cree(id,1,7),L=['jojo','lila','croko','boulon'].slice(0,n).map((p,i)=>({i,nom:p[0].toUpperCase()+p.slice(1),perso:p,type:'ordi'}));let J=L;this.K=new Cine(g.def,J,g);this.K.go=1;return this.K.dur.length},
+ cineA(s){const K=this.K;let n=Math.round(s*20);while(n--){for(let i=0;i<3;i++){K.tick();K.g.tick([])}if(K.fini)break;K.rendu(1/20)}},cineI(){const K=this.K;Rn.rendre(K.rendu(0.001));U.debut();K.hud()},cineF(){const K=this.K;K.fermer();K.g.fermer()}});

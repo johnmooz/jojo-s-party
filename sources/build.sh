@@ -5,3 +5,4 @@ for f in "$@"; do npx esbuild src/$f.js --bundle --minify --target=chrome120 --o
 
 # Numéro de version dans l'adresse du script : le navigateur ne garde pas une ancienne version.
 V=$(sha256sum web/main.js | cut -c1-10); sed -i -E "s/main\.js(\?v=[0-9a-f]+)?\"/main.js?v=$V\"/" web/index.html
+python3 outils/pwa.py

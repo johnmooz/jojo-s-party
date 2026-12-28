@@ -7,7 +7,8 @@ import{OutputPass}from'three/examples/jsm/postprocessing/OutputPass.js';
 import{ShaderPass}from'three/examples/jsm/postprocessing/ShaderPass.js';
 export{T};let vrRendre=()=>0;export const brancherVR=f=>vrRendre=f;
 export const Q={v:2};// 0 légère, 1 moyenne, 2 haute, 3 ultra
-export const MOB=typeof matchMedia!='undefined'&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;export let R,comp,passe,bloom,gtao;export const cam=new T.PerspectiveCamera(45,16/9,.1,600);
+// Certains téléphones Android (stylet, Samsung) annoncent une souris : on se fie d'abord au nom de l'appareil.
+export const MOB=typeof matchMedia!='undefined'&&(!/OculusBrowser|Quest/.test(navigator.userAgent)&&/Android|iPhone|iPod/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches);export let R,comp,passe,bloom,gtao;export const cam=new T.PerspectiveCamera(45,16/9,.1,600);
 export function initRendu(canvas){R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;monter()}
 const FIN={uniforms:{tDiffuse:{value:null},v:{value:.16}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D tDiffuse;uniform float v;void main(){vec4 c=texture2D(tDiffuse,u);float l=dot(c.rgb,vec3(.3,.59,.11));c.rgb=mix(vec3(l),c.rgb,1.1);vec2 d=u-.5;c.rgb*=1.-v*smoothstep(.25,.95,dot(d,d)*2.4);gl_FragColor=c;}'};
 export function monter(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,(MOB?[1.1,1.4,1.8,2]:[.8,1,1.25,2])[Q.v]);R.setPixelRatio(dpr);R.setSize(w,h,false);comp?.dispose();comp=null;gtao=null;cam.aspect=w/h;cam.updateProjectionMatrix();

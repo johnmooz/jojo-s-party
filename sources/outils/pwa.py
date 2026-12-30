@@ -12,7 +12,7 @@ def plein(t,k):
     if k>=1: d=(n-t)//2;return i.crop((d,d,d+t,d+t))
     f=Image.new('RGBA',(t,t),O[:3]+(255,));f.paste(i,((t-n)//2,(t-n)//2));return f
 plein(512,1.17).convert('RGB').save(W+'icone-masque.png');plein(180,1.17).convert('RGB').save(W+'icone-iphone.png')
-json.dump({"id":"./","name":"Jojo’s Party","short_name":"Jojo’s Party","description":"Jeu de fête en 3D : 6 plateaux et 184 mini-jeux, de 1 à 4 joueurs.","lang":"fr","start_url":"./index.html","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"landscape","background_color":"#2a1650","theme_color":"#2a1650","categories":["games"],
+json.dump({"id":"./","name":"Jojo’s Party","short_name":"Jojo’s Party","description":"Jeu de fête en 3D : 6 plateaux et 234 mini-jeux, de 1 à 4 joueurs.","lang":"fr","start_url":"./index.html","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"landscape","background_color":"#2a1650","theme_color":"#2a1650","categories":["games"],
 "icons":[{"src":"icone-192.png","sizes":"192x192","type":"image/png"},{"src":"icone-512.png","sizes":"512x512","type":"image/png"},{"src":"icone-masque.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},open(W+'manifest.webmanifest','w'),ensure_ascii=False)
 q=qrcode.QRCode(border=2);q.add_data('https://johnmooz.github.io/jojo-s-party/jeu/installer.html');q.make(fit=True);M=q.get_matrix();n=len(M)
 qr=f'<svg viewBox="0 0 {n} {n}" role="img" aria-label="QR code vers cette page" shape-rendering="crispEdges"><rect width="{n}" height="{n}" fill="#fff"/><path fill="#1a0c38" d="'+''.join(f'M{x} {y}h1v1h-1z' for y,l in enumerate(M) for x,v in enumerate(l) if v)+'"/></svg>'

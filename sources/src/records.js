@@ -25,7 +25,7 @@ export function top(k){const R=regle(k);if(!R||!mem)return[];const L=[...(loin[k
 export const record=k=>top(k)[0]||null;
 export const liste=()=>[...new Set([...Object.keys(loin),...Object.keys(LOC())])].filter(k=>regle(k)&&record(k));
 /* ---------- fin d'un mini-jeu ou d'une partie ---------- */
-function mesures(def,g,JS){const R=regle(def.id),o=[],hum=p=>JS.find(j=>j.i==p.s),H=p=>!p.bot,a=x=>+x.toFixed(R.dec),plein=g.t>=g.duree-.06;
+function mesures(def,g,JS){const R=regle(def.id),o=[],hum=p=>JS.find(j=>j.i==p.siege),H=p=>!p.bot,a=x=>+x.toFixed(R.dec),plein=g.t>=g.duree-.06;
  if(equipe(def)){const c=g.classement(),e=c[0].p.eq;if(c.every(q=>q.rang==1))return o;const L=g.J.filter(p=>p.eq==e),h=L.filter(H);if(!h.length)return o;let v;if(R.vi){if(plein)return o;v=g.t}else{v=g.scE?.[e];if(v==null)return o;if(R.t){if(v<1500)return o;v=3000-v}else if(v<=0)return o}
   o.push({J:h.map(hum),v:a(v),x:(def.type=='1v3'?(e==0?'seul contre '+(g.n-1):'à '+L.length+' contre 1'):'')+(h.length<L.length?(def.type=='1v3'?', ':'')+'avec '+(L.length-h.length>1?'des ordinateurs':'un ordinateur'):'')});return o}
  for(const p of g.J){if(!H(p))continue;let v=p.score;if(def.id=='gonflette'){if(v<100)continue;v=g.t}else if(R.t){if(v<1500)continue;v=3000-v}else if(R.su)v=Math.min(g.duree,p.vivant?g.t:p.mort??v);else if(R.up&&v<=0)continue;if(!isFinite(v)||!R.up&&v>=900)continue;o.push({J:[hum(p)],v:a(v),x:''})}return o}

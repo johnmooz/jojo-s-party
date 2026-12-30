@@ -9,7 +9,7 @@ export class Session{
  constructor(cfg){this.cfg=cfg;this.h=new Hasard(cfg.graine);this.E=[0,1,2,3].map(()=>({x:0,y:0,a:false,b:false,pa:false,pb:false}));this.t=0;this.volet=1;this.vol=0;this.J=cfg.joueurs;this.fini=false;this.prog=cfg.mode=='plateau'?this.plateau(cfg.etat):this.libre(cfg.jeu)}
  tick(B){this.t++;for(let i=0;i<4;i++){const e=this.E[i],b=B[i]||{};e.pa=!!b.a&&!e.a;e.pb=!!b.b&&!e.b;e.pc=!!b.c&&!e.c;e.c=!!b.c;e.a=!!b.a;e.b=!!b.b;e.x=b.x||0;e.y=b.y||0;const d=abs(e.x)>abs(e.y)?(e.x>.5?1:e.x<-.5?3:-1):(e.y>.5?2:e.y<-.5?0:-1);e.pd=d>=0&&d!=e.d?d:(d>=0&&(e.rp=(e.rp||0)+1)>24&&e.rp%7==0?d:-1);if(d!=e.d)e.rp=0;e.d=d}this.ent=B;
   this.volet+=(this.vol-this.volet)*.16;if(abs(this.vol-this.volet)<.004)this.volet=this.vol;if(this.mj){if(!this.finE)this.mj.tick(B)}else if(this.pl)this.pl.tick();const r=this.prog.next();if(r.done)this.fini=true}
- rendu(dt){if(this.cine)return this.cine.rendu(dt);if(this.mj){this.mj.sync(dt);this.mj.camera(dt,this.mj.phase=='pret');return this.mj.sc}if(this.pod){this.pod.maj(dt);return this.pod.sc}if(this.pl){this.pl.sync(dt);this.pl.camera(dt);return this.pl.sc}return null}
+ rendu(dt){if(this.cine)return this.cine.rendu(dt);if(this.mj){this.mj.sync(dt);this.mj.camera(dt,this.mj.phase=='pret',this.J.filter(j=>j.type!='ordi'&&!j.dist).map(j=>j.i));return this.mj.sc}if(this.pod){this.pod.maj(dt);return this.pod.sc}if(this.pl){this.pl.sync(dt);this.pl.camera(dt);return this.pl.sc}return null}
  *att(s){const n=round(s*60);for(let i=0;i<n;i++)yield}
  *fermerV(){this.vol=1;while(this.volet<1)yield}*ouvrirV(){this.vol=0;yield}
  hum(j){return j.type!='ordi'}
@@ -24,7 +24,7 @@ export class Session{
     yield*this.fermerV();g.fermer();g=neuf();yield;yield;if(encore)this.vol=0;yield}joue=1}
   // la petite scène qui raconte comment on en est arrivé là
   if(!o.re){if(!joue)yield*this.fermerV();const tous=[...J,...this.J.filter(j=>!J.some(q=>q.i==j.i))],K=this.cine=new Cine(def,tous,g);musique('reve',JEUX.indexOf(def)+100);yield;yield;this.vol=0;const HS=()=>tous.filter(j=>this.hum(j));let a=0;while(!K.fini){K.tick();a+=DT;if(a>.5)for(const j of HS())if(this.E[j.i].pa&&!K.v.has(j.i)){K.v.add(j.i);son('bouge')}const n=HS().length;if(n&&K.v.size>=Math.ceil(n/2)){if(!K.arene)yield*this.fermerV();break}yield}this.fermeCine();this.vol=0;musique(def.mus,JEUX.indexOf(def)+1)}
-  g.lancer();while(g.phase!='bilan')yield;const c=g.classement();const R=c.map(e=>({i:e.p.s,rang:e.rang,s:e.s,sc:e.p.score,eq:e.p.eq,txt:def.type=='tous'||def.type=='solo'?(def.fmt?def.fmt(e.p.score):def.survie?(e.p.score>g.duree?'Survivant !':e.p.score.toFixed(1)+' s'):floor(e.p.score)+(def.unite||'')):''}));
+  g.lancer();while(g.phase!='bilan')yield;const c=g.classement();const R=c.map(e=>({i:e.p.siege,rang:e.rang,s:e.s,sc:e.p.score,eq:e.p.eq,txt:def.type=='tous'||def.type=='solo'?(def.fmt?def.fmt(e.p.score):def.survie?(e.p.score>g.duree?'Survivant !':e.p.score.toFixed(1)+' s'):floor(e.p.score)+(def.unite||'')):''}));
   return{g,R}}
  gains(def,R,n){const G={};for(const r of R){let v=0;if(def.type=='solo')v=min(20,floor(r.sc));else if(def.type=='tous')v=n==2?(r.rang==1?10:2):[10,5,3,0][r.rang-1]??0;else if(def.type=='1v3')v=r.rang==1?(r.eq==0?15:8):0;else v=r.rang==1?10:0;G[r.i]=v}return G}
  fermeCine(){this.cine?.fermer();this.cine=null}

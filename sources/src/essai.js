@@ -7,7 +7,7 @@ window.X={...Rn,F,D,P,U,JEUX,async go(q=1){Rn.Q.v=q;Rn.initRendu(document.queryS
  cree(id,niv=2,seed=5){const d=JEUX.find(j=>j.id==id);const J=['jojo','lila','croko','boulon'].slice(0,d.type=='solo'?1:4).map((p,i)=>({i,nom:p[0].toUpperCase()+p.slice(1),perso:p,type:'ordi',niv:Array.isArray(niv)?niv[i]:niv}));return this.g=new MiniJeu(d,J,EQ(d.type),seed)},
  simule(id,niv,seed){const g=this.cree(id,niv,seed);g.lancer();let n=0;while(g.phase!='bilan'&&n++<60*150)g.tick([]);const r={id,fin:g.phase,t:+g.t.toFixed(1),c:g.classement().map(e=>e.p.i+':'+e.rang+'('+(Math.round(e.s*10)/10)+')').join(' ')};g.fermer();return r},
  avance(s){const g=this.g;for(let i=0;i<s*60;i++){g.tick([]);if(i%4==0)g.sync(4/60)}},
- image(){const g=this.g;g.sync(1/60);g.camera(0,g.phase=='pret');Rn.rendre(g.sc);U.debut();g.hud()}};
+ image(){const g=this.g;g.sync(1/60);g.camera(1/60,g.phase=='pret',this.loc);Rn.rendre(g.sc);U.debut();g.hud()}};
 import{Session,nouvelEtat}from'./partie.js';import{PLATEAUX}from'./plateau.js';
 const FAIT=n=>[['jojo','Jojo'],['lila','Lila'],['croko','Croko'],['boulon','Boulon']].slice(0,n).map(([perso,nom],i)=>({i,nom,perso,type:'ordi',niv:i%4}));
 Object.assign(window.X,{PLATEAUX,nouvelEtat,FAIT,sess(plat,tours=3,n=4,g=7){const J=FAIT(n);return this.S=new Session({mode:'plateau',joueurs:J,graine:g,etat:nouvelEtat(plat,tours,J,true,g)})},

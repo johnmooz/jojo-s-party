@@ -2,7 +2,7 @@
 // Purement visuel : n'influence jamais la partie (rien ici n'est lu par la simulation).
 import{JEUX}from'./moteur.js';import{PLATEAUX}from'./plateau.js';import{etatE,xr}from'./entree.js';import{MOB}from'./rendu.js';
 const SERV='https://records-jeux.johnmooz.workers.dev',SECOURS='https://johnmooz.github.io/news/records.json',CLE='jojos-party';
-const TEMPS=new Set('haies grimpe luge karts soleil labyrinthe portes nenuphars sacs nage wagonnets lianes chemin gonflette draisine canoe relais'.split(' ')),VICT=new Set(['gardien','musee']);
+const TEMPS=new Set('haies grimpe luge karts soleil labyrinthe portes nenuphars sacs nage wagonnets lianes chemin gonflette draisine canoe relais iles rougebleu rafales souffle friable piolets cent aviron marathon triathlon biathlon taquin tuyaux valise lumieres entrepot crepes labybille biscuit dunes cordee brouette'.split(' ')),VICT=new Set(['gardien','musee']);
 const UN={burger:' ingrédients',colline:' s',couronnette:' s',longueur:' m',marteau:' m',trampoline:' m',bascule:' m',rouleau:' %',menage:' objets chassés',foot:' buts',volley:' points',pong:' points',gemmes:' gemmes',scierie:' bûches',paniersduo:' points',brancard:' points',marmite:' points',drap:' sauvetages',drapeau:' drapeaux',pilons:' s'};
 let mem=null,ecrit=()=>{},loin={},pret=0,envoi=0;const LOC=()=>mem.rec??={},FILE=()=>mem.recF??=[];
 const equipe=d=>d.type=='1v3'||d.type=='2v2';
@@ -12,8 +12,8 @@ export function regle(k){if(k[0]=='#'){const[p,t]=k.slice(1).split(':');return{u
  if(d.id=='chrono')return{...r,up:false,u:' s',dec:2,quoi:'Plus petit écart'};if(d.id=='moutons')return{...r,up:false,quoi:'Plus petit écart',u:' d’écart'};if(TEMPS.has(d.id))return{...r,up:false,u:' s',dec:2,quoi:'Meilleur temps',t:1};
  if(equipe(d)&&(VICT.has(d.id)||d.survie||SANS.has(d.id)))return{...r,up:false,u:' s',dec:1,quoi:'Victoire la plus rapide',vi:1};
  if(d.survie)return{...r,u:' s',dec:1,quoi:'Plus longue survie',su:1};
- const f=d.fmt&&!UN[d.id]?String(d.fmt(12)).replace(/^[\d.,\s]+/,''):'';r.u=UN[d.id]||(f?' '+f:d.unite?' '+d.unite.trim():' pts');r.dec=/^ (m|s)$/.test(r.u)?(d.id=='longueur'?2:1):0;r.quoi='Meilleur score';return r}
-const SANS=new Set('fantome remorque pontpiege souris corde2'.split(' '));
+ const f=d.fmt&&!UN[d.id]?String(d.fmt(12)).replace(/^[\d.,\s]+/,''):'';r.u=UN[d.id]||(f?' '+f:d.unite?' '+d.unite.trim():' pts');r.dec=/^ (m|s)$/.test(r.u)?(d.id=='longueur'||d.id=='perche'?2:1):0;r.quoi='Meilleur score';return r}
+const SANS=new Set('fantome remorque pontpiege souris corde2 gratteciel pieuvre berger'.split(' '));
 export const texte=(R,v,r)=>R.pl?`${Math.floor(v/1000)} couronne${v>=2000?'s':''}, ${v%1000} pièce${v%1000>1?'s':''}`:(v.toLocaleString('fr-FR',{minimumFractionDigits:R.dec,maximumFractionDigits:R.dec})+(Math.abs(v)<2?R.u.replace(/s( |$)/g,(m,a,i)=>i>2?a:m):R.u));
 const mieux=(R,a,b)=>R.up?a>b:a<b;
 export function appareil(j){if(j.dist)return'En ligne';const ua=navigator.userAgent,q=/OculusBrowser|Quest/i.test(ua);if(xr.actif)return'Casque Quest, réalité virtuelle';const lieu=window.pont?'PC Windows':q?'Casque Quest':/iPad/i.test(ua)||/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1||/Android/i.test(ua)&&!/Mobile/i.test(ua)?'Tablette':MOB||/iPhone|Android/i.test(ua)?'Téléphone':'PC, navigateur';

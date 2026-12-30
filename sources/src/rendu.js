@@ -8,12 +8,15 @@ import{ShaderPass}from'three/examples/jsm/postprocessing/ShaderPass.js';
 export{T};let vrRendre=()=>0;export const brancherVR=f=>vrRendre=f;
 export const Q={v:2};// 0 légère, 1 moyenne, 2 haute, 3 ultra
 // Certains téléphones Android (stylet, Samsung) annoncent une souris : on se fie d'abord au nom de l'appareil.
-export const MOB=typeof matchMedia!='undefined'&&(!/OculusBrowser|Quest/.test(navigator.userAgent)&&/Android|iPhone|iPod/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches);export let R,comp,passe,bloom,gtao;export const cam=new T.PerspectiveCamera(45,16/9,.1,600);
+export const MOB=typeof matchMedia!='undefined'&&(!/OculusBrowser|Quest/.test(navigator.userAgent)&&/Android|iPhone|iPod/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches);
+/** Richesse des décors : 2 = version Windows, 1 = applications Android, casque et bon ordinateur, 0 = téléphone sur navigateur ou réglage léger. */
+const QU=/OculusBrowser|Quest/.test(navigator.userAgent),APP=/app=apk/.test(location.search);export const RI=()=>window.__RI??(QU?1:window.pont?Math.min(2,Q.v):APP?Q.v>0?1:0:!MOB&&Q.v>1?1:0);
+export let R,comp,passe,bloom,gtao;export const cam=new T.PerspectiveCamera(45,16/9,.1,600);
 export function initRendu(canvas){R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;monter()}
-const FIN={uniforms:{tDiffuse:{value:null},v:{value:.16}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D tDiffuse;uniform float v;void main(){vec4 c=texture2D(tDiffuse,u);float l=dot(c.rgb,vec3(.3,.59,.11));c.rgb=mix(vec3(l),c.rgb,1.1);vec2 d=u-.5;c.rgb*=1.-v*smoothstep(.25,.95,dot(d,d)*2.4);gl_FragColor=c;}'};
+const FIN={uniforms:{tDiffuse:{value:null},v:{value:.16},n:{value:0},px:{value:new T.Vector2()}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D tDiffuse;uniform float v,n;uniform vec2 px;void main(){vec4 c=texture2D(tDiffuse,u);if(n>0.){vec3 m=(texture2D(tDiffuse,u+vec2(px.x,0.)).rgb+texture2D(tDiffuse,u-vec2(px.x,0.)).rgb+texture2D(tDiffuse,u+vec2(0.,px.y)).rgb+texture2D(tDiffuse,u-vec2(0.,px.y)).rgb)*.25;c.rgb=clamp(c.rgb+clamp((c.rgb-m)*n,-.09,.09),0.,1.);c.rgb=mix(c.rgb,c.rgb*c.rgb*(3.-2.*c.rgb),.14);c.rgb*=mix(vec3(.985,.995,1.03),vec3(1.02,1.005,.975),smoothstep(.15,.85,dot(c.rgb,vec3(.33))));}float l=dot(c.rgb,vec3(.3,.59,.11));c.rgb=mix(vec3(l),c.rgb,1.1);vec2 d=u-.5;c.rgb*=1.-v*smoothstep(.25,.95,dot(d,d)*2.4);gl_FragColor=c;}'};
 export function monter(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,(MOB?[1.1,1.4,1.8,2]:[.8,1,1.25,2])[Q.v]);R.setPixelRatio(dpr);R.setSize(w,h,false);comp?.dispose();comp=null;gtao=null;cam.aspect=w/h;cam.updateProjectionMatrix();
  if(Q.v>0){const rt=new T.WebGLRenderTarget(w*dpr,h*dpr,{type:T.HalfFloatType,samples:Q.v>1?4:2});comp=new EffectComposer(R,rt);comp.setPixelRatio(dpr);comp.setSize(w,h);passe=new RenderPass(new T.Scene(),cam);comp.addPass(passe);if(Q.v>2){gtao=new GTAOPass(passe.scene,cam,w,h);gtao.blendIntensity=.7;gtao.updateGtaoMaterial({radius:.5,distanceExponent:1.2,thickness:1,scale:1});comp.addPass(gtao)}
-  bloom=new UnrealBloomPass(new T.Vector2(w/2,h/2),.32,.55,.92);comp.addPass(bloom);comp.addPass(new OutputPass());comp.addPass(new ShaderPass(FIN))}}
+  bloom=new UnrealBloomPass(new T.Vector2(w/2,h/2),.32,.55,.92);comp.addPass(bloom);comp.addPass(new OutputPass());const fi=new ShaderPass(FIN);fi.uniforms.n.value=RI()>1?.55:0;fi.uniforms.px.value.set(1/(w*dpr),1/(h*dpr));comp.addPass(fi)}}
 export function rendre(scene){if(window.__SANS)return;if(R.xr.isPresenting)return vrRendre(scene);if(comp&&!R.xr.isPresenting){passe.scene=scene;if(gtao)gtao.scene=scene;comp.render()}else R.render(scene,cam)}
 /* ---------- bruit et textures ---------- */
 const P=new Uint8Array(512);{let s=7;for(let i=0;i<256;i++)P[i]=i;for(let i=255;i>0;i--){s=(s*16807)%2147483647;const j=s%(i+1);[P[i],P[j]]=[P[j],P[i]]}for(let i=0;i<256;i++)P[i+256]=P[i]}
@@ -45,13 +48,14 @@ const cT={};export function texture(nom,rep=1,rep2=rep){const k=nom+rep+'x'+rep2
   for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i++){const[q,h,r]=f(x/n,y/n);H[i]=h;const s=.86+.14*cl(h);for(let e=0;e<3;e++)ia.data[i*4+e]=q[e]*s;ia.data[i*4+3]=255;ic.data[i*4]=255;ic.data[i*4+1]=r*255;ic.data[i*4+2]=0;ic.data[i*4+3]=255}
   for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i++){const dx=(H[y*n+(x+1)%n]-H[y*n+(x+n-1)%n])*5,dy=(H[((y+1)%n)*n+x]-H[((y+n-1)%n)*n+x])*5,l=Math.hypot(dx,dy,1);ib.data[i*4]=(-dx/l*.5+.5)*255;ib.data[i*4+1]=(dy/l*.5+.5)*255;ib.data[i*4+2]=(1/l*.5+.5)*255;ib.data[i*4+3]=255}
   a.putImageData(ia,0,0);b.putImageData(ib,0,0);c3.putImageData(ic,0,0);return[A,B,C]})();
- const mk=(c,srgb)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep2);t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;return t};return cT[k]={map:mk(b0[0],1),normalMap:mk(b0[1]),roughnessMap:mk(b0[2])}}
+ const mk=(c,srgb)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep2);t.anisotropy=RI()>1?16:8;if(srgb)t.colorSpace=T.SRGBColorSpace;return t};return cT[k]={map:mk(b0[0],1),normalMap:mk(b0[1]),roughnessMap:mk(b0[2])}}
 /* ---------- matières ---------- */
 const cM={};export function mat(c,o={}){const k=JSON.stringify([c,o]);return cM[k]??=(()=>{const{verre,lueur,...r}=o;const p={color:c,roughness:.42,metalness:0,...r};if(verre)Object.assign(p,{transparent:true,opacity:verre===true?.35:verre,roughness:.05,depthWrite:false});if(lueur){p.emissive=c;p.emissiveIntensity=lueur===true?1:lueur}return p.clearcoat?new T.MeshPhysicalMaterial(p):new T.MeshStandardMaterial(p)})()}
 export const verni=(c,o={})=>mat(c,{roughness:.28,clearcoat:.8,clearcoatRoughness:.15,...o}),metal=(c='#c9d2dc',r=.25)=>mat(c,{metalness:1,roughness:r}),or=()=>mat('#ffc22e',{metalness:.85,roughness:.22,emissive:'#7a4300',emissiveIntensity:.35});
 export function mtex(nom,rep=1,o={}){const{rep2=rep,...r}=o;const k='t'+nom+rep+JSON.stringify(o);return cM[k]??=new T.MeshStandardMaterial({...texture(nom,rep,rep2),...(nom=='lave'?{emissive:'#ffffff',emissiveMap:texture(nom,rep,rep2).map,emissiveIntensity:.75}:{}),...r})}
 // texture posée d'après la position dans le monde
-export function mmonde(nom,ech=4,o={}){const k='w'+nom+ech+JSON.stringify(o);return cM[k]??=(()=>{const m=new T.MeshStandardMaterial({...texture(nom),...(nom=='lave'?{emissive:'#ffffff',emissiveMap:texture(nom).map,emissiveIntensity:.9}:{}),...o});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+export function mmonde(nom,ech=4,o={}){const k='w'+nom+ech+JSON.stringify(o);return cM[k]??=(()=>{const m=new T.MeshStandardMaterial({...texture(nom),...(nom=='lave'?{emissive:'#ffffff',emissiveMap:texture(nom).map,emissiveIntensity:.9}:{}),...o});m.onBeforeCompile=s=>{if(RI()&&/^(herbe|sable|terre|neige|roche|lune|lave|glace)/.test(nom))s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ {float gv=${RI()>1?'dot(texture2D(map,vMapUv*.093+.37).rgb,vec3(.33))':'dot(texture2D(map,vMapUv*.063+.37).rgb,vec3(.33))'},gw=${RI()>1?'dot(texture2D(map,vMapUv*.021+.11).rgb,vec3(.33))':'gv'},gm=dot(textureLod(map,vec2(.5),9.).rgb,vec3(.33));diffuseColor.rgb*=clamp(1.+(gv-gm)*1.5/max(gm,.12)*.55+(gw-gm)/max(gm,.12)*.5,.72,1.25);}`);s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
  {vec4 wp=vec4(position,1.);
  #ifdef USE_INSTANCING
  wp=instanceMatrix*wp;
@@ -60,5 +64,5 @@ export function mmonde(nom,ech=4,o={}){const k='w'+nom+ech+JSON.stringify(o);ret
  #ifdef USE_EMISSIVEMAP
  vEmissiveMapUv=w;
  #endif
- }`)};m.customProgramCacheKey=()=>'monde'+ech;return m})()}
+ }`)};m.customProgramCacheKey=()=>'monde'+ech+(m.map&&RI()?'r':'');return m})()}
 export const vider=o=>{o.traverse(e=>{if(e.isInstancedMesh)e.dispose();if(e.geometry&&e.geometry.userData.jet)e.geometry.dispose()});o.removeFromParent()};

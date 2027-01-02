@@ -15,7 +15,7 @@ float relief(vec3 p,float t){if(t<.5)return 0.;if(t<1.5)return(sin(p.x*260.)*sin
  .replace('#include <color_fragment>','diffuseColor.rgb=vC.rgb*vC.rgb*mix(.72,1.,vC.a);float tM=floor(vM.w*255.+.5);if(tM>1.5&&tM<2.5)diffuseColor.rgb*=.86+.28*nn(vR*vec3(70.,24.,70.));')
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=vM.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vM.y;')
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {float h=relief(vR,tM);vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx);float d=dot(dx,r1)*faceDirection,px=length(dx)+length(dy),am=.0045*smoothstep(.02,.003,px);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2)*am;normal=normalize(abs(d)*normal-g);}`)
+ {float h=relief(vR,tM);vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx);float d=dot(dx,r1)*faceDirection,px=length(dx)+length(dy),am=.0045*smoothstep(.02,.003,px);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2)*am;if(abs(d)>1e-14)normal=normalize(abs(d)*normal-g);}`)
  .replace('#include <emissivemap_fragment>',`float sh=vM.z*2.007-1.;if(sh<-.2)totalEmissiveRadiance+=diffuseColor.rgb*1.3;`)
  .replace('#include <aomap_fragment>',`float oc=vC.a;reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc*oc;
  {float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);reflectedLight.indirectDiffuse+=(diffuseColor.rgb*.75+.12)*fr*max(sh,0.)*(.35+.65*saturate(normal.y+.4))*.55*oc;}`)};return m})()})();
